@@ -54,6 +54,11 @@
   pointer-events: none;
 }
 
+/* 框选 UI 的 top layer 容器：::backdrop 保持透明，别给页面加暗色蒙层 */
+#Mieru-picker-layer::backdrop {
+  background: transparent;
+}
+
 #Mieru-picker-overlay,
 #Mieru-picker-tooltip,
 #Mieru-preview {

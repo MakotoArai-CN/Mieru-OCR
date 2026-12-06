@@ -1,4 +1,5 @@
 import { t } from '@core/i18n';
+import { openTopLayer } from './top-layer';
 
 export class Dialog {
   private static container: HTMLDivElement | null = null;
@@ -224,6 +225,8 @@ export class Dialog {
 
     overlay.appendChild(dialog);
     document.body.appendChild(overlay);
+    // 站点验证码弹窗常用 2147483647 或直接进 top layer，光靠 z-index 会被压住
+    openTopLayer(overlay);
 
     dialog.addEventListener('mousedown', this.stopPropagation);
     dialog.addEventListener('mouseup', this.stopPropagation);
