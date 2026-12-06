@@ -1,4 +1,5 @@
 import { t } from '@core/i18n';
+import { openTopLayer } from './top-layer';
 
 export class LoadingIndicator {
   private container: HTMLDivElement | null = null;
@@ -58,6 +59,10 @@ export class LoadingIndicator {
     textEl.id = 'Mieru-loading-text';
     textEl.textContent = t('us.loadingDefault');
     document.body.appendChild(textEl);
+
+    // 加载条和文字是两条独立的固定定位元素，各自进 top layer，避免被站点遮罩盖住
+    openTopLayer(this.container);
+    openTopLayer(textEl);
   }
 
   public show(text?: string): void {

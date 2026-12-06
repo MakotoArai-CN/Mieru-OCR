@@ -3,6 +3,7 @@ import type { OCRConfig, CalculateRule, SiteRule } from '@core/types';
 import { t, initLocale, setLocale, getCurrentLocale, translatePage } from '@core/i18n';
 import type { Locale } from '@core/i18n';
 import { Dialog } from './dialog';
+import { openTopLayer, closeTopLayer } from './top-layer';
 import { saveUploadedModel, deleteUploadedModel, ModelCache } from './model-loader';
 import { getConfig, saveConfig, getSiteRules, saveSiteRule, deleteSiteRule, statsManager } from './storage';
 import { buildReport, downloadReport, clearLogs } from '@core/diagnostics';
@@ -1067,6 +1068,9 @@ export class SettingsUI {
 
     document.body.appendChild(this.overlay);
     document.body.appendChild(this.container);
+    // 先 overlay 后 modal：top layer 内按进入顺序叠，modal 才会压在遮罩之上
+    if (this.overlay) openTopLayer(this.overlay);
+    if (this.container) openTopLayer(this.container);
     this.containerLocale = getCurrentLocale();
     this.applyTheme();
     this.setupThemeMediaQuery();
@@ -2050,6 +2054,10 @@ export class SettingsUI {
     }
     this.applyTheme();
     this.isVisible = true;
+    // hide() 时退出过 top layer，这里重新进入；openTopLayer 幂等，刚创建时不会重复打开。
+    // 顺带把面板重新压到「隐藏期间站点新弹出的 dialog/popover」之上。
+    if (this.overlay) openTopLayer(this.overlay);
+    if (this.container) openTopLayer(this.container);
     this.overlay?.classList.add('visible');
     this.container?.classList.add('visible');
     if (isMobile()) {
@@ -2062,6 +2070,9 @@ export class SettingsUI {
     this.isVisible = false;
     this.overlay?.classList.remove('visible');
     this.container?.classList.remove('visible');
+    // 不留一个「打开但不可见」的 popover 在 top layer 里
+    if (this.overlay) closeTopLayer(this.overlay);
+    if (this.container) closeTopLayer(this.container);
     document.body.style.overflow = '';
     window.removeEventListener('resize', this.handleResize);
   }
