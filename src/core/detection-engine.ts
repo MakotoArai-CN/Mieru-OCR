@@ -1,4 +1,5 @@
 import type { ImageLike } from './slide-detector';
+import { ensureArrayReduce } from './env-guard';
 
 declare const ort: any;
 declare const unsafeWindow: any;
@@ -96,6 +97,7 @@ export class DetectionEngine {
 
     const { model } = await this.options.getModel();
     console.log('🚀 创建检测推理会话...');
+    ensureArrayReduce();
     this.session = await this.ort.InferenceSession.create(model, {
       executionProviders: ['wasm'],
       graphOptimizationLevel: 'all',
@@ -185,6 +187,7 @@ export class DetectionEngine {
     }
 
     const inputName = this.session.inputNames?.[0] ?? 'images';
+    ensureArrayReduce();
     const tensor = new this.ort.Tensor('float32', chw, [1, 3, S, S]);
     const results = await this.session.run({ [inputName]: tensor });
     const outName = this.session.outputNames?.[0] ?? Object.keys(results)[0];
