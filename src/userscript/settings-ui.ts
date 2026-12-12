@@ -831,6 +831,7 @@ export class SettingsUI {
             ${this.renderSwitchRow('typewriterEffect', t('settings.typewriter'), t('settings.typewriter.hint'), config.typewriterEffect)}
             ${this.renderSwitchRow('autoCheckAgreement', t('settings.autoCheckAgreement'), t('settings.autoCheckAgreement.hint'), config.autoCheckAgreement)}
             ${this.renderSwitchRow('enableNotification', t('settings.notification'), t('settings.notification.hint'), config.enableNotification)}
+            ${this.renderSwitchRow('copyResultToClipboard', t('settings.copyToClipboard'), t('settings.copyToClipboard.hint'), config.copyResultToClipboard ?? false)}
             ${this.renderSwitchRow('autoSubmit', t('settings.autoSubmit'), t('settings.autoSubmit.hint'), config.autoSubmit ?? false)}
             ${this.renderSwitchRow('autoSolveOnRule', t('settings.autoSolveOnRule'), t('settings.autoSolveOnRule.hint'), config.autoSolveOnRule ?? true)}
             ${this.renderSwitchRow('preserveFocus', t('settings.preserveFocus'), t('settings.preserveFocus.hint'), config.preserveFocus ?? false)}
