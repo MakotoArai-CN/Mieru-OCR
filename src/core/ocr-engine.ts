@@ -1,4 +1,5 @@
 import { ImageProcessor } from './image-processor';
+import { ensureArrayReduce } from './env-guard';
 import type { OCRResult } from './types';
 
 declare const ort: any;
@@ -71,6 +72,7 @@ export class OCREngine {
     this.charsets = charsets;
 
     console.log('🚀 创建推理会话...');
+    ensureArrayReduce();
     this.session = await this.ort.InferenceSession.create(model, {
       executionProviders: ['wasm'],
       graphOptimizationLevel: 'all',
@@ -146,6 +148,7 @@ export class OCREngine {
       finalWidth = this.options.fixedWidth;
     }
 
+    ensureArrayReduce();
     const tensor = new this.ort.Tensor('float32', normalized, [1, 1, targetHeight, finalWidth]);
     const feeds = { input1: tensor };
     const results = await this.session.run(feeds);
