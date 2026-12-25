@@ -1,5 +1,6 @@
 import { imageLikeToDataURL, matchSlider } from './interaction-client';
 import './content.css';
+import { createTopLayerHost, elementsAtPoint } from './top-layer';
 import { CaptchaDetector, type DetectedCaptcha, type GuessedElement } from '@core/captcha-detector';
 import { AutoFill } from '@core/auto-fill';
 import { Calculator } from '@core/calculator';
@@ -2384,17 +2385,33 @@ function initElementPicker(mode: 'captcha' | 'input' | 'slider' | 'click-select'
   let curMode: 'captcha' | 'input' | 'slider' | 'click-select' = mode;
   const showTypeToggle = mode !== 'input';
   const isInteractiveMode = () => curMode === 'slider' || curMode === 'click-select';
+  /** 把 hover 到的元素解析成真正要框选的目标；解析不出来返回 null，交给下一层继续尝试。 */
+  function resolveTarget(element: Element): Element | null {
+    if (curMode === 'captcha') {
+      if (['IMG', 'CANVAS', 'SVG'].includes(element.tagName)) return element;
+      if (element instanceof HTMLElement && element.style.backgroundImage) return element;
+      return element.querySelector('img, canvas, svg') || element.closest('img, canvas, svg');
+    }
+    if (isInteractiveMode()) {
+      // 滑块 / 点选：选「容器」而非内部 canvas/img（关键词可能命中 canvas 本身）
+      return pickInteractiveContainer(element, curMode as 'slider' | 'click-select');
+    }
+    return element.tagName === 'INPUT' ? element : element.closest('input');
+  }
+  // 框选 UI 必须进 top layer，否则会被站点验证码弹窗（超高 z-index 或 <dialog> 顶层）压住：
+  // 既看不到高亮框，也点不到取消 / 类型切换按钮。
+  const { host, root } = createTopLayerHost('Mieru-picker-layer');
   const overlay = document.createElement('div');
   overlay.id = 'Mieru-picker-overlay';
-  overlay.style.cssText = 'position:fixed;pointer-events:none;border:3px solid #6366f1;background:rgba(99,102,241,0.15);z-index:999998;display:none;border-radius:4px;';
-  document.body.appendChild(overlay);
+  overlay.style.cssText = 'position:fixed;pointer-events:none;border:3px solid #6366f1;background:rgba(99,102,241,0.15);display:none;border-radius:4px;';
+  root.appendChild(overlay);
   const tooltipTextFor = (m: typeof curMode): string => m === 'captcha' ? t('picker.selectCaptcha')
     : m === 'slider' ? t('picker.selectSlider')
     : m === 'click-select' ? t('picker.selectClickSelect')
     : t('picker.selectInput');
   const tooltip = document.createElement('div');
   tooltip.id = 'Mieru-picker-tooltip';
-  tooltip.style.cssText = 'position:fixed;top:10px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#1a1a2e,#16213e);color:white;padding:12px 24px;border-radius:12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:14px;z-index:999999;box-shadow:0 4px 20px rgba(0,0,0,0.5);display:flex;align-items:center;gap:12px;border:1px solid #6366f1;flex-wrap:wrap;max-width:90vw;';
+  tooltip.style.cssText = 'position:fixed;top:10px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#1a1a2e,#16213e);color:white;padding:12px 24px;border-radius:12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:14px;pointer-events:auto;box-shadow:0 4px 20px rgba(0,0,0,0.5);display:flex;align-items:center;gap:12px;border:1px solid #6366f1;flex-wrap:wrap;max-width:90vw;';
   // 类型切换分段控件（仅验证码类 picker 显示）。三个段：文本 OCR / 滑块 / 点选。
   const toggleHtml = showTypeToggle
     ? `<span id="picker-type-toggle" style="display:inline-flex;border:1px solid #6366f1;border-radius:8px;overflow:hidden;">
@@ -2404,9 +2421,9 @@ function initElementPicker(mode: 'captcha' | 'input' | 'slider' | 'click-select'
        </span>`
     : '';
   tooltip.innerHTML = `<span id="picker-title">${tooltipTextFor(curMode)}</span>${toggleHtml}<span id="picker-info" style="color:#a1a1aa;font-size:12px;"></span><button id="picker-cancel" style="background:#ef4444;color:white;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;">${t('picker.cancel')}</button>`;
-  document.body.appendChild(tooltip);
+  root.appendChild(tooltip);
   function updateTypeToggleUI(): void {
-    const title = document.getElementById('picker-title');
+    const title = tooltip.querySelector('#picker-title');
     if (title) title.textContent = tooltipTextFor(curMode);
     tooltip.querySelectorAll<HTMLButtonElement>('.picker-type-btn').forEach((b) => {
       const active = b.dataset.type === curMode;
@@ -2421,11 +2438,18 @@ function initElementPicker(mode: 'captcha' | 'input' | 'slider' | 'click-select'
     document.removeEventListener('keydown', handleKeyDown, true);
     overlay.remove();
     tooltip.remove();
+    host.remove(); // 元素移出文档即自动退出 top layer
   }
   function handleMouseMove(e: MouseEvent): void {
     if (!isActive) return;
-    const element = document.elementFromPoint(e.clientX, e.clientY);
-    if (!element || element.id.includes('ddddocr')) return;
+    // 鼠标在自己的提示条 / 按钮上时不要更新目标：closed shadow root 下这里只会看到 host，
+    // 但它下面的页面元素仍在命中栈里，继续解析会高亮出一个用户没指着的元素
+    if (e.composedPath().includes(host)) return;
+    const x = e.clientX;
+    const y = e.clientY;
+    const stack = elementsAtPoint(x, y, host);
+    if (!stack.length) return;
+    const element = stack[0];
 
     // 深度扫描：顶层 picker 命中 iframe 时，直接高亮整块 iframe，等待用户点击触发接力
     if (IS_TOP_FRAME && deepScan && element.tagName === 'IFRAME') {
@@ -2439,7 +2463,7 @@ function initElementPicker(mode: 'captcha' | 'input' | 'slider' | 'click-select'
       overlay.style.left = rect.left + 'px';
       overlay.style.width = rect.width + 'px';
       overlay.style.height = rect.height + 'px';
-      const infoEl = document.getElementById('picker-info');
+      const infoEl = tooltip.querySelector('#picker-info');
       if (infoEl) infoEl.textContent = t('picker.iframeHint');
       return;
     }
@@ -2448,25 +2472,17 @@ function initElementPicker(mode: 'captcha' | 'input' | 'slider' | 'click-select'
     overlay.style.borderColor = '#6366f1';
     overlay.style.background = 'rgba(99,102,241,0.15)';
 
+    // 自顶向下遍历命中栈：最上层常常是验证码自己的遮罩 / 弹窗容器，里面没有图片，
+    // 只取 elementFromPoint 的结果就会拿不到目标，表现为「框选没反应」。
     let target: Element | null = null;
-    if (curMode === 'captcha') {
-      if (['IMG', 'CANVAS', 'SVG'].includes(element.tagName)) {
-        target = element;
-      } else if (element instanceof HTMLElement && element.style.backgroundImage) {
-        target = element;
-      } else {
-        target = element.querySelector('img, canvas, svg') || element.closest('img, canvas, svg');
-      }
-    } else if (isInteractiveMode()) {
-      // 滑块 / 点选：选「容器」而非内部 canvas/img。关键词命中可能落在 canvas 本身
-      // （如 GeeTest 的 canvas 也带 geetest_* 类），需跳过像素面、climb 到真正的容器。
-      target = pickInteractiveContainer(element, curMode as 'slider' | 'click-select');
-    } else {
-      if (element.tagName === 'INPUT') {
-        target = element;
-      } else {
-        target = element.closest('input');
-      }
+    for (const candidate of stack) {
+      const resolved = resolveTarget(candidate);
+      if (!resolved) continue;
+      const rect = resolved.getBoundingClientRect();
+      // 光标必须真的落在目标上，避免把页面里别处的第一个 img 误当成验证码
+      if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) continue;
+      target = resolved;
+      break;
     }
     if (target) {
       hoveredElement = target;
@@ -2476,7 +2492,7 @@ function initElementPicker(mode: 'captcha' | 'input' | 'slider' | 'click-select'
       overlay.style.left = rect.left + 'px';
       overlay.style.width = rect.width + 'px';
       overlay.style.height = rect.height + 'px';
-      const infoEl = document.getElementById('picker-info');
+      const infoEl = tooltip.querySelector('#picker-info');
       if (infoEl) {
         let info = target.tagName.toLowerCase();
         if ((target as HTMLElement).id) info += '#' + (target as HTMLElement).id;
@@ -2490,11 +2506,9 @@ function initElementPicker(mode: 'captcha' | 'input' | 'slider' | 'click-select'
   }
   function handleClick(e: MouseEvent): void {
     if (!isActive) return;
-    // 点击类型切换按钮：切 curMode、不当作选择目标（由 toggle 自己的 listener 处理）。
-    const tgt = e.target as Element;
-    if (tgt && (tgt.closest('#picker-type-toggle') || tgt.id === 'picker-cancel')) {
-      return;
-    }
+    // 点击落在自己的 top layer UI 上时不要当作选择目标：closed shadow root 下
+    // e.target 会被重定向成 host，用 composedPath 判断才准，按钮的 listener 自己会处理。
+    if (e.composedPath().includes(host)) return;
     e.preventDefault();
     e.stopPropagation();
 
@@ -2503,7 +2517,7 @@ function initElementPicker(mode: 'captcha' | 'input' | 'slider' | 'click-select'
       const ok = startFrameRelay(hoveredIframe, curMode, cleanup, callback);
       if (!ok) {
         // 接力失败时 picker 不退出，提示用户重新选
-        const infoEl = document.getElementById('picker-info');
+        const infoEl = tooltip.querySelector('#picker-info');
         if (infoEl) infoEl.textContent = t('picker.iframeRelayFailed');
         hoveredIframe = null;
       }
@@ -2536,7 +2550,7 @@ function initElementPicker(mode: 'captcha' | 'input' | 'slider' | 'click-select'
       callback({ cancelled: true });
     }
   }
-  document.getElementById('picker-cancel')!.addEventListener('click', () => {
+  tooltip.querySelector<HTMLButtonElement>('#picker-cancel')!.addEventListener('click', () => {
     cleanup();
     callback({ cancelled: true });
   });
