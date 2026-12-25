@@ -12,14 +12,14 @@ export const CONSTANTS = {
   WASM_VERSION: '1.17.0',
   CACHE_DURATION: 30 * 24 * 60 * 60 * 1000,
   CAPTCHA_KEYWORDS: [
-    'captcha', 'verify', 'code', 'vcode', 'authcode', '验证码',
-    'checkcode', 'yzm', 'capimg', 'signCaptcha', 'imgcode',
+    'captcha', 'verify', 'code', 'vcode', 'authcode', '验证码', '驗證碼',
+    'checkcode', 'yzm', 'capimg', 'validationimg', 'signCaptcha', 'imgcode',
     'seccode', 'validcode', 'yanzhengma', 'validatecode', 'piccode',
     'imgverify', 'codeimg', 'randcode', 'identify', 'kaptcha',
     'verifycode', 'imgCaptcha', 'captchaImg', 'vcodeImg',
   ],
   INPUT_KEYWORDS: [
-    'captcha', 'verify', 'code', 'vcode', 'authcode', '验证码',
+    'captcha', 'verify', 'code', 'vcode', 'authcode', '验证码', '驗證碼',
     'checkcode', 'yzm', 'validatecode', 'validcode', 'seccode',
     'imgcode', 'randcode', 'identify', 'kaptcha', 'answer',
     'verifycode', 'captchaInput', 'vcodeInput',
