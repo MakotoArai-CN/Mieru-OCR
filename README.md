@@ -40,7 +40,7 @@ Chrome系的浏览器直接使用扩展。
 | 类型       | 安装方式            | 传送门                                                                                     | 描述                                                  |
 | ---------- | ------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
 | 浏览器扩展 | Edge应用商店        | [Edge](https://microsoftedge.microsoft.com/addons/detail/lbdjhikpmfggijmddllmekoepdkhfanl) | Edge浏览器浏览器扩展                                  |
-| 浏览器扩展 | FireFox应用商店        | [FireFox](https://addons.mozilla.org/addon/dddd-ocr-extension) | FireFox/WaterFox/Zen浏览器浏览器扩展（内核大于140都可以安装使用）                                  |
+| 浏览器扩展 | FireFox应用商店        | [FireFox](https://addons.mozilla.org/zh-CN/firefox/addon/mieru-ocr/) | FireFox/WaterFox/Zen浏览器浏览器扩展（内核大于140都可以安装使用）                                  |
 | 油猴脚本   | Chrome/Edge/Firefox | [ScriptCat](https://scriptcat.org/zh-CN/script-show-page/4781)                             | 支持油猴/脚本猫等浏览器扩展，只要支持浏览器扩展就能用 |
 | 浏览器扩展 | 仓库安装            | [Github](https://github.com/MakotoArai-CN/Mieru-OCR/releases/latest)                   | 直接下载压缩包文件，解压后安装浏览器扩展              |
 
@@ -53,13 +53,21 @@ Chrome系的浏览器直接使用扩展。
 3. 等待脚本加载完毕，打开设置页设置白名单（必须）
 4. 浏览器扩展版本目前还没有上架，请等待后续更新
 
-#### EXTENSION
+#### EXTENSION(推荐)
 
-1. Edge Browser 用户打开链接: [https://microsoftedge.microsoft.com/addons/detail/lbdjhikpmfggijmddllmekoepdkhfanl](https://microsoftedge.microsoft.com/addons/detail/lbdjhikpmfggijmddllmekoepdkhfanl)
+##### Edge Browser
+
+1. 打开链接: [https://microsoftedge.microsoft.com/addons/detail/lbdjhikpmfggijmddllmekoepdkhfanl](https://microsoftedge.microsoft.com/addons/detail/lbdjhikpmfggijmddllmekoepdkhfanl)
 2. 点击安装按钮，等待安装完成
 3. 安装完毕回打开扩展设置页，根据需要对扩展进行设置
 
-> Google Chrome / Firefox 用户暂时不支持在线安装，请自行下载扩展包安装
+##### Firefox Browser
+
+1.打开链接 https://addons.mozilla.org/zh-CN/firefox/addon/mieru-ocr
+2. 点击安装按钮，等待安装完成
+3. 安装完毕回打开扩展设置页，根据需要对扩展进行设置
+
+> Google Chrome 用户暂时不支持在线安装，请自行下载扩展包安装
 
 ### 编译安装
 
