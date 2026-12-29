@@ -615,13 +615,13 @@ class AutoDetector {
       this.setOcrCooldown(element, true);
       const elapsed = Date.now() - startTime;
       statsManager.record(window.location.hostname, elapsed);
-      Logger.timeEnd('recognizeAndFill');
       Logger.info('识别完成:', processedText);
     } catch (error) {
       Logger.error('识别失败:', error);
       this.setOcrCooldown(element, false);
       this.eventEmitter?.emit('recognize:error', { element, error: error as Error });
     } finally {
+      Logger.timeEnd('recognizeAndFill');
       this.processingElements.delete(element);
     }
   }
