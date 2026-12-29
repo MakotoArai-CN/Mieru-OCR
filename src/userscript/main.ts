@@ -667,6 +667,14 @@ class AutoDetector {
 
   private async fillInput(input: HTMLInputElement, text: string): Promise<void> {
     const config = getConfig();
+    // 先复制再填充：开启自动提交时页面可能在填充后立即跳转；填充失败时也仍可手动粘贴。
+    if (config.copyResultToClipboard && text && typeof GM_setClipboard !== 'undefined') {
+      try {
+        GM_setClipboard(text, 'text');
+      } catch (e) {
+        Logger.warn('写入剪贴板失败:', e);
+      }
+    }
     await this.autoFill.fill(input, text, {
       simulate: true,
       autoSubmit: config.autoSubmit ?? false,

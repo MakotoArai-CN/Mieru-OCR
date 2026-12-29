@@ -82,6 +82,7 @@ export default defineConfig({
           'GM_notification',
           'GM_getValue',
           'GM_setValue',
+          'GM_setClipboard',
         ],
         connect: [
           'cdn.jsdelivr.net',

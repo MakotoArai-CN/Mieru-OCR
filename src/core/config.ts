@@ -143,6 +143,7 @@ export const DEFAULT_CONFIG: OCRConfig = {
   enableSingleSliderAssist: false,
   enableClickSelectAssist: false,
   enableNotification: true,
+  copyResultToClipboard: false,
   autoSubmit: false,
   autoSolveOnRule: true,
   siteBlacklist: [],

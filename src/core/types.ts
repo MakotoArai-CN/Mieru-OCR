@@ -152,6 +152,8 @@ export interface OCRConfig {
   enableSingleSliderAssist: boolean;
   enableClickSelectAssist: boolean;
   enableNotification: boolean;
+  /** 识别成功后把结果写入系统剪贴板，默认关闭。仅用户脚本使用（GM_setClipboard）。 */
+  copyResultToClipboard?: boolean;
   autoSubmit: boolean;
   autoSolveOnRule: boolean;
   siteBlacklist: string[];
